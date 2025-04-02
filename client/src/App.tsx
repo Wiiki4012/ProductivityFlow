@@ -9,6 +9,7 @@ import Tasks from "@/pages/Tasks";
 import Pomodoro from "@/pages/Pomodoro";
 import Analytics from "@/pages/Analytics";
 import Settings from "@/pages/Settings";
+import Calendar from "@/pages/Calendar";
 
 import Sidebar from "@/components/layout/Sidebar";
 import MobileHeader from "@/components/layout/MobileHeader";
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/" component={Dashboard} />
       <Route path="/tasks" component={Tasks} />
       <Route path="/pomodoro" component={Pomodoro} />
+      <Route path="/calendar" component={Calendar} />
       <Route path="/analytics" component={Analytics} />
       <Route path="/settings" component={Settings} />
       <Route component={NotFound} />

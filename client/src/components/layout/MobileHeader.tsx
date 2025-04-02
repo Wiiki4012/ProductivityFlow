@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { MenuIcon, XIcon, HomeIcon, ListTodoIcon, TimerIcon, BarChart2Icon, SettingsIcon } from "lucide-react";
+import { MenuIcon, XIcon, HomeIcon, ListTodoIcon, TimerIcon, CalendarIcon, BarChart2Icon, SettingsIcon } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 interface MobileHeaderProps {
@@ -16,6 +16,7 @@ const MobileHeader = ({ currentPath }: MobileHeaderProps) => {
     { href: "/", label: "Dashboard", icon: HomeIcon },
     { href: "/tasks", label: "Tasks", icon: ListTodoIcon },
     { href: "/pomodoro", label: "Pomodoro", icon: TimerIcon },
+    { href: "/calendar", label: "Calendar", icon: CalendarIcon },
     { href: "/analytics", label: "Analytics", icon: BarChart2Icon },
     { href: "/settings", label: "Settings", icon: SettingsIcon },
   ];

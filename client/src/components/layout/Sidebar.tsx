@@ -3,6 +3,7 @@ import {
   HomeIcon, 
   ListTodoIcon, 
   TimerIcon, 
+  CalendarIcon,
   BarChart2Icon, 
   SettingsIcon 
 } from "lucide-react";
@@ -16,6 +17,7 @@ const Sidebar = ({ currentPath }: SidebarProps) => {
     { href: "/", label: "Dashboard", icon: HomeIcon },
     { href: "/tasks", label: "Tasks", icon: ListTodoIcon },
     { href: "/pomodoro", label: "Pomodoro", icon: TimerIcon },
+    { href: "/calendar", label: "Calendar", icon: CalendarIcon },
     { href: "/analytics", label: "Analytics", icon: BarChart2Icon },
     { href: "/settings", label: "Settings", icon: SettingsIcon },
   ];
