@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { format, addDays, subDays, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, 
   isSameMonth, isSameDay, isBefore, isAfter, parseISO, addHours, setHours, setMinutes, 
-  startOfDay, endOfDay, getHours, getMinutes, getDay } from "date-fns";
+  startOfDay, endOfDay, getHours, getMinutes, getDay, parse } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -147,6 +147,14 @@ const Calendar = () => {
       const [taskHour] = task.scheduledTime.split(':').map(Number);
       return isSameDay(taskDate, date) && taskHour === hour;
     });
+  };
+  
+  // Format time in a consistent way (e.g., "9:30am")
+  const formatTimeDisplay = (timeString: string): string => {
+    const [hours, minutes] = timeString.split(':').map(Number);
+    const period = hours < 12 ? 'am' : 'pm';
+    const hour = hours === 0 ? 12 : hours > 12 ? hours - 12 : hours;
+    return `${hour}:${minutes.toString().padStart(2, '0')}${period}`;
   };
 
   // Handle opening the task details modal
@@ -371,7 +379,8 @@ const Calendar = () => {
                       <div className="flex space-x-2 items-center">
                         <Clock className="h-4 w-4 text-[#6B7C93] mr-1" />
                         <span className="text-sm text-[#6B7C93]">
-                          {timeRange.start}:00 - {timeRange.end}:00
+                          {timeRange.start < 12 ? timeRange.start : timeRange.start > 12 ? timeRange.start - 12 : 12}{timeRange.start < 12 ? 'am' : 'pm'} - 
+                          {timeRange.end < 12 ? timeRange.end : timeRange.end > 12 ? timeRange.end - 12 : 12}{timeRange.end < 12 ? 'am' : 'pm'}
                         </span>
                       </div>
                     </div>
@@ -519,7 +528,7 @@ const Calendar = () => {
                             >
                               {task.scheduledTime && (
                                 <span className="mr-1 font-semibold">
-                                  {task.scheduledTime.substring(0, 5)}
+                                  {formatTimeDisplay(task.scheduledTime)}
                                 </span>
                               )}
                               {task.title}
@@ -563,7 +572,7 @@ const Calendar = () => {
                   {/* Time slots */}
                   {Array.from({ length: timeRange.end - timeRange.start + 1 }).map((_, index) => {
                     const hour = timeRange.start + index;
-                    const hourFormatted = format(setHours(new Date(), hour), "ha").toLowerCase();
+                    const hourFormatted = formatTimeDisplay(`${hour.toString().padStart(2, '0')}:00`);
                     
                     return (
                       <div key={hour} className="grid grid-cols-8 gap-px">
@@ -595,6 +604,11 @@ const Calendar = () => {
                                       task.priority === "low" && "bg-green-100 text-green-800"
                                     )}
                                   >
+                                    {task.scheduledTime && (
+                                      <span className="inline-block mr-1 font-semibold">
+                                        {formatTimeDisplay(task.scheduledTime)}
+                                      </span>
+                                    )}
                                     {task.title}
                                   </div>
                                 ))}
@@ -616,7 +630,7 @@ const Calendar = () => {
                     return (
                       <div key={i} className="border-b pb-2 last:border-b-0">
                         <div className="text-sm font-medium text-[#6B7C93] mb-2">
-                          {format(hour, "ha").toLowerCase()}
+                          {formatTimeDisplay(`${getHours(hour).toString().padStart(2, '0')}:00`)}
                         </div>
                         
                         <div className="space-y-1 pl-4">
@@ -632,7 +646,14 @@ const Calendar = () => {
                                   task.priority === "low" && "bg-green-100 text-green-800"
                                 )}
                               >
-                                <div className="font-medium">{task.title}</div>
+                                <div className="font-medium">
+                                  {task.scheduledTime && (
+                                    <span className="inline-block mr-1 font-semibold">
+                                      {formatTimeDisplay(task.scheduledTime)}
+                                    </span>
+                                  )}
+                                  {task.title}
+                                </div>
                                 {task.description && (
                                   <div className="text-xs mt-1">{task.description}</div>
                                 )}
@@ -676,7 +697,7 @@ const Calendar = () => {
                   {selectedTask.scheduledTime && (
                     <Badge variant="outline" className="flex items-center gap-1">
                       <Clock className="h-3 w-3" />
-                      {selectedTask.scheduledTime}
+                      {formatTimeDisplay(selectedTask.scheduledTime)}
                     </Badge>
                   )}
                   
