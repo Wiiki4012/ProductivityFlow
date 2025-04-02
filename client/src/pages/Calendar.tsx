@@ -539,42 +539,72 @@ const Calendar = () => {
               </TabsContent>
               
               <TabsContent value="week" className="mt-0">
-                {/* Calendar Week View */}
-                <div className="grid grid-cols-7 gap-px bg-[#E5E9F2]">
+                {/* Calendar Week View with Time Slots */}
+                <div className="bg-[#E5E9F2]">
                   {/* Day headers */}
-                  {getDaysInWeekView().map((day, i) => (
-                    <div key={i} className="bg-white">
-                      <div className={cn(
-                        "p-2 text-sm font-medium text-center",
-                        isSameDay(day, new Date()) ? "text-white bg-[#2C4BFF]" : "text-[#6B7C93]"
-                      )}>
+                  <div className="grid grid-cols-8 gap-px">
+                    <div className="p-2 text-sm font-medium text-center text-[#6B7C93] bg-white w-20">
+                      Time
+                    </div>
+                    {getDaysInWeekView().map((day, i) => (
+                      <div 
+                        key={i} 
+                        className={cn(
+                          "p-2 text-sm font-medium text-center bg-white",
+                          isSameDay(day, new Date()) ? "text-white bg-[#2C4BFF]" : "text-[#6B7C93]"
+                        )}
+                      >
                         <div>{format(day, "EEE")}</div>
                         <div className="text-lg">{format(day, "d")}</div>
                       </div>
-                      
-                      <div className="space-y-1 p-2">
-                        {getTasksForDay(day).map((task: Task) => (
-                          <div
-                            key={task.id}
-                            onClick={() => handleTaskClick(task)}
-                            className={cn(
-                              "text-xs p-1 rounded truncate cursor-pointer hover:opacity-80",
-                              task.priority === "high" && "bg-red-100 text-red-800",
-                              task.priority === "medium" && "bg-yellow-100 text-yellow-800",
-                              task.priority === "low" && "bg-green-100 text-green-800"
-                            )}
-                          >
-                            {task.scheduledTime && (
-                              <span className="mr-1 font-semibold">
-                                {task.scheduledTime.substring(0, 5)}
-                              </span>
-                            )}
-                            {task.title}
-                          </div>
-                        ))}
+                    ))}
+                  </div>
+                  
+                  {/* Time slots */}
+                  {Array.from({ length: timeRange.end - timeRange.start + 1 }).map((_, index) => {
+                    const hour = timeRange.start + index;
+                    const hourFormatted = format(setHours(new Date(), hour), "ha").toLowerCase();
+                    
+                    return (
+                      <div key={hour} className="grid grid-cols-8 gap-px">
+                        {/* Time column */}
+                        <div className="p-2 text-xs font-medium text-[#6B7C93] bg-white w-20">
+                          {hourFormatted}
+                        </div>
+                        
+                        {/* Days columns */}
+                        {getDaysInWeekView().map((day, dayIndex) => {
+                          const dayHourTasks = (tasks as Task[] || []).filter((task: Task) => {
+                            if (!task.dueDate || !task.scheduledTime) return false;
+                            const taskDate = new Date(task.dueDate);
+                            const [taskHour] = task.scheduledTime.split(':').map(Number);
+                            return isSameDay(taskDate, day) && taskHour === hour;
+                          });
+                          
+                          return (
+                            <div key={dayIndex} className="bg-white p-1 min-h-16">
+                              <div className="space-y-1">
+                                {dayHourTasks.map((task: Task) => (
+                                  <div
+                                    key={task.id}
+                                    onClick={() => handleTaskClick(task)}
+                                    className={cn(
+                                      "text-xs p-1 rounded cursor-pointer hover:opacity-80",
+                                      task.priority === "high" && "bg-red-100 text-red-800",
+                                      task.priority === "medium" && "bg-yellow-100 text-yellow-800",
+                                      task.priority === "low" && "bg-green-100 text-green-800"
+                                    )}
+                                  >
+                                    {task.title}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </TabsContent>
               
@@ -586,7 +616,7 @@ const Calendar = () => {
                     return (
                       <div key={i} className="border-b pb-2 last:border-b-0">
                         <div className="text-sm font-medium text-[#6B7C93] mb-2">
-                          {format(hour, "h:mm a")}
+                          {format(hour, "ha").toLowerCase()}
                         </div>
                         
                         <div className="space-y-1 pl-4">
