@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useLoadingQuery, useLoadingMutation } from "@/hooks/use-loading-query";
 
 export function usePomodoro(taskId: number | null) {
   const { toast } = useToast();
@@ -20,9 +21,31 @@ export function usePomodoro(taskId: number | null) {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const totalDurationRef = useRef(0);
   
+  // Define user preferences type
+  interface UserPreferences {
+    id: number;
+    pomodoroLength: number;
+    shortBreakLength: number;
+    longBreakLength: number;
+    longBreakInterval: number;
+    autoStartBreaks: boolean;
+    autoStartPomodoros: boolean;
+    dailyPomodoroTarget: number;
+    alarmSound: string;
+    alarmVolume: number;
+    tickingSound: string;
+    tickingVolume: number;
+  }
+  
   // Fetch user preferences
-  const { data: preferences } = useQuery({
+  const preferencesQuery = useQuery<UserPreferences>({
     queryKey: ["/api/user-preferences"],
+  });
+  
+  // Add loading UI with our custom hook
+  const { data: preferences } = useLoadingQuery<UserPreferences>(preferencesQuery, 'settings', {
+    type: 'skeleton',
+    skeletonType: 'form'
   });
   
   // Get session duration based on type and preferences
@@ -42,8 +65,19 @@ export function usePomodoro(taskId: number | null) {
     }
   };
   
+  // Define Pomodoro session type
+  interface PomodoroSession {
+    id: number;
+    taskId: number;
+    startTime: string;
+    endTime?: string;
+    duration: number;
+    completed: boolean;
+    interrupted: boolean;
+  }
+  
   // Start pomodoro session mutation
-  const startSessionMutation = useMutation({
+  const startSession = useMutation<PomodoroSession, Error, { taskId: number; duration: number }>({
     mutationFn: async ({ 
       taskId, 
       duration 
@@ -51,7 +85,7 @@ export function usePomodoro(taskId: number | null) {
       taskId: number; 
       duration: number 
     }) => {
-      return apiRequest(
+      const response = await apiRequest(
         "POST",
         "/api/pomodoro-sessions",
         {
@@ -60,6 +94,7 @@ export function usePomodoro(taskId: number | null) {
           duration
         }
       );
+      return response as unknown as PomodoroSession;
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["/api/pomodoro-sessions"] });
@@ -89,18 +124,28 @@ export function usePomodoro(taskId: number | null) {
     }
   });
   
+  // Add loading UI with our custom hook
+  const startSessionMutation = useLoadingMutation(startSession, 'pomodoro', {
+    text: 'Starting Pomodoro session...',
+    mascotVariant: 'focused',
+    showMascot: true
+  });
+  
+  // Update param type
+  interface UpdateSessionParams {
+    sessionId: number;
+    completed: boolean;
+    interrupted?: boolean;
+  }
+  
   // Update pomodoro session mutation
-  const updateSessionMutation = useMutation({
+  const updateSession = useMutation<PomodoroSession, Error, UpdateSessionParams>({
     mutationFn: async ({ 
       sessionId,
       completed,
       interrupted
-    }: { 
-      sessionId: number;
-      completed: boolean;
-      interrupted?: boolean;
-    }) => {
-      return apiRequest(
+    }: UpdateSessionParams) => {
+      const response = await apiRequest(
         "PATCH",
         `/api/pomodoro-sessions/${sessionId}`,
         { 
@@ -109,6 +154,7 @@ export function usePomodoro(taskId: number | null) {
           interrupted: interrupted || false
         }
       );
+      return response as unknown as PomodoroSession;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pomodoro-sessions"] });
@@ -147,6 +193,11 @@ export function usePomodoro(taskId: number | null) {
         variant: "destructive",
       });
     }
+  });
+  
+  // Add loading UI with our custom hook
+  const updateSessionMutation = useLoadingMutation(updateSession, 'pomodoro', {
+    type: 'inline'
   });
   
   // Timer logic

@@ -11,6 +11,8 @@ import Analytics from "@/pages/Analytics";
 import Settings from "@/pages/Settings";
 import Calendar from "@/pages/Calendar";
 
+import { LoadingProvider } from "@/components/providers/loading-provider";
+
 import Sidebar from "@/components/layout/Sidebar";
 import MobileHeader from "@/components/layout/MobileHeader";
 
@@ -33,16 +35,18 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="flex h-screen overflow-hidden bg-[#F9FBFC]">
-        <Sidebar currentPath={location} />
-        <div className="flex flex-col flex-1 w-0 overflow-hidden">
-          <MobileHeader currentPath={location} />
-          <main className="relative flex-1 overflow-y-auto focus:outline-none">
-            <Router />
-          </main>
+      <LoadingProvider>
+        <div className="flex h-screen overflow-hidden bg-[#F9FBFC]">
+          <Sidebar currentPath={location} />
+          <div className="flex flex-col flex-1 w-0 overflow-hidden">
+            <MobileHeader currentPath={location} />
+            <main className="relative flex-1 overflow-y-auto focus:outline-none">
+              <Router />
+            </main>
+          </div>
         </div>
-      </div>
-      <Toaster />
+        <Toaster />
+      </LoadingProvider>
     </QueryClientProvider>
   );
 }

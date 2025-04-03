@@ -2,6 +2,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useLoadingQuery, useLoadingMutation } from "@/hooks/use-loading-query";
 
 export interface Task {
   id: number;
@@ -31,18 +32,21 @@ export function useTasks() {
   const { toast } = useToast();
   
   // Fetch all tasks
+  const tasksQuery = useQuery<Task[]>({
+    queryKey: ["/api/tasks"],
+  });
+  
+  // Add loading UI with our custom hook
   const {
     data: tasks,
     isLoading,
     isError,
     error,
     refetch
-  } = useQuery<Task[]>({
-    queryKey: ["/api/tasks"],
-  });
+  } = useLoadingQuery(tasksQuery, 'tasks');
   
   // Create a new task
-  const createTaskMutation = useMutation({
+  const createMutation = useMutation({
     mutationFn: async (taskData: CreateTaskData) => {
       return apiRequest("POST", "/api/tasks", {
         ...taskData,
@@ -65,8 +69,14 @@ export function useTasks() {
     },
   });
   
+  // Add loading UI with our custom hook
+  const createTaskMutation = useLoadingMutation(createMutation, 'form', {
+    text: 'Creating your task...',
+    mascotVariant: 'happy'
+  });
+  
   // Update an existing task
-  const updateTaskMutation = useMutation({
+  const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: Partial<Task> }) => {
       return apiRequest("PATCH", `/api/tasks/${id}`, data);
     },
@@ -86,8 +96,14 @@ export function useTasks() {
     },
   });
   
+  // Add loading UI with our custom hook
+  const updateTaskMutation = useLoadingMutation(updateMutation, 'tasks', {
+    text: 'Updating task...',
+    type: 'overlay'
+  });
+  
   // Complete a task
-  const completeTaskMutation = useMutation({
+  const completeMutation = useMutation({
     mutationFn: async ({ id, reflection }: { id: number; reflection?: string }) => {
       return apiRequest("POST", `/api/tasks/${id}/complete`, { reflection });
     },
@@ -107,8 +123,15 @@ export function useTasks() {
     },
   });
   
+  // Add loading UI with our custom hook
+  const completeTaskMutation = useLoadingMutation(completeMutation, 'tasks', {
+    text: 'Marking task as complete...',
+    mascotVariant: 'happy',
+    showMascot: true
+  });
+  
   // Reschedule a task
-  const rescheduleTaskMutation = useMutation({
+  const rescheduleMutation = useMutation({
     mutationFn: async ({ 
       id, 
       rescheduleReason, 
@@ -139,8 +162,15 @@ export function useTasks() {
     },
   });
   
+  // Add loading UI with our custom hook
+  const rescheduleTaskMutation = useLoadingMutation(rescheduleMutation, 'tasks', {
+    text: 'Rescheduling your task...',
+    mascotVariant: 'thinking',
+    showMascot: true
+  });
+  
   // Delete a task
-  const deleteTaskMutation = useMutation({
+  const deleteMutation = useMutation({
     mutationFn: async ({ id, deleteReason }: { id: number; deleteReason: string }) => {
       return apiRequest("POST", `/api/tasks/${id}/delete-with-reason`, {
         deleteReason,
@@ -160,6 +190,12 @@ export function useTasks() {
         variant: "destructive",
       });
     },
+  });
+  
+  // Add loading UI with our custom hook
+  const deleteTaskMutation = useLoadingMutation(deleteMutation, 'tasks', {
+    text: 'Deleting task...',
+    type: 'overlay'
   });
   
   // Filter tasks by status
