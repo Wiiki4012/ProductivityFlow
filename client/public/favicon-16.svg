@@ -1,0 +1,13 @@
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="8" cy="8" r="7.5" fill="#2C4BFF" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="8" cy="8" r="5.5" fill="#ffffff" stroke="#2C4BFF" stroke-width="0.5"/>
+  <g stroke="#2C4BFF" stroke-width="0.75">
+    <line x1="8" y1="3" x2="8" y2="4"/>
+    <line x1="13" y1="8" x2="12" y2="8"/>
+    <line x1="8" y1="13" x2="8" y2="12"/>
+    <line x1="3" y1="8" x2="4" y2="8"/>
+  </g>
+  <line x1="8" y1="8" x2="8" y2="5.5" stroke="#2C4BFF" stroke-width="1" stroke-linecap="round"/>
+  <line x1="8" y1="8" x2="10.5" y2="6" stroke="#FF5A5F" stroke-width="1" stroke-linecap="round"/>
+  <circle cx="8" cy="8" r="0.75" fill="#2C4BFF"/>
+</svg>
